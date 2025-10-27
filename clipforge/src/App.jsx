@@ -1,8 +1,8 @@
-import { useState } from "react";
 import Toolbar from "./components/Toolbar";
 import MediaLibrary from "./components/MediaLibrary";
 import VideoPreview from "./components/VideoPreview";
 import Timeline from "./components/Timeline";
+import useTimelineStore from "./store/useTimelineStore";
 
 function App() {
   return (
