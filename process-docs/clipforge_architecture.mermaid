@@ -1,0 +1,142 @@
+graph TB
+    subgraph "Frontend - React + TypeScript"
+        App[App.tsx<br/>Main Layout]
+        
+        subgraph "UI Components"
+            Toolbar[Toolbar<br/>Import/Export Buttons]
+            MediaLib[MediaLibrary<br/>Clip Thumbnails]
+            Preview[VideoPreview<br/>Video Player]
+            Timeline[Timeline<br/>Canvas + Controls]
+        end
+        
+        subgraph "Timeline Components"
+            Canvas[TimelineCanvas<br/>Canvas Rendering]
+            Ruler[TimelineRuler<br/>Time Markers]
+            Trimmer[ClipTrimmer<br/>Edge Dragging]
+        end
+        
+        subgraph "State Management"
+            Store[Zustand Store<br/>Global State]
+            Types[TypeScript Types<br/>TimelineClip, MediaClip]
+        end
+        
+        subgraph "Custom Hooks"
+            UseImport[useVideoImport<br/>File Import Logic]
+            UsePlayback[useVideoPlayback<br/>Sequential Playback]
+            UseExport[useExport<br/>Export Pipeline]
+            UseKeys[useKeyboardShortcuts<br/>T, Space, Arrows]
+            UseTrim[useClipTrim<br/>Trim Logic]
+            UseCanvas[useTimelineCanvas<br/>Canvas Rendering]
+        end
+        
+        subgraph "Utilities"
+            FFmpegUtil[ffmpeg.ts<br/>Frontend Utils]
+            Renderer[timelineRenderer.ts<br/>Canvas Drawing]
+        end
+    end
+    
+    subgraph "Backend - Tauri + Rust"
+        Main[main.rs<br/>App Entry]
+        
+        subgraph "Rust Modules"
+            FFmpegMod[ffmpeg.rs<br/>FFmpeg Commands]
+            TempMod[temp.rs<br/>Temp Directory]
+        end
+        
+        subgraph "Tauri Commands"
+            CheckFFmpeg[check_ffmpeg<br/>Verify Installation]
+            GetMeta[get_video_metadata<br/>Duration, Resolution]
+            ExtractThumb[extract_thumbnail<br/>First Frame]
+            CreateProxy[create_proxy_video<br/>Scale to 1080p]
+            ExportVideo[export_timeline<br/>Trim & Concat]
+            GetTemp[get_temp_path<br/>Temp Directory]
+            CleanupTemp[cleanup_temp<br/>Remove Files]
+        end
+    end
+    
+    subgraph "External Systems"
+        FFmpeg[FFmpeg CLI<br/>Video Processing]
+        FileSystem[macOS File System<br/>Import/Export]
+        TempDir[Temp Directory<br/>Proxies, Thumbnails]
+    end
+    
+    %% Frontend Connections
+    App --> Toolbar
+    App --> MediaLib
+    App --> Preview
+    App --> Timeline
+    App --> Store
+    App --> UseKeys
+    
+    Toolbar --> UseImport
+    Toolbar --> UseExport
+    
+    Timeline --> Canvas
+    Timeline --> Ruler
+    Canvas --> Trimmer
+    Canvas --> UseCanvas
+    
+    Preview --> UsePlayback
+    
+    MediaLib --> Store
+    Timeline --> Store
+    Preview --> Store
+    
+    UseImport --> Store
+    UsePlayback --> Store
+    UseExport --> Store
+    UseTrim --> Store
+    
+    UseCanvas --> Renderer
+    UseImport --> FFmpegUtil
+    UseExport --> FFmpegUtil
+    
+    Store --> Types
+    
+    %% Frontend to Backend
+    UseImport -->|invoke| GetMeta
+    UseImport -->|invoke| ExtractThumb
+    UseImport -->|invoke| CreateProxy
+    UseExport -->|invoke| ExportVideo
+    FFmpegUtil -->|invoke| CheckFFmpeg
+    App -->|invoke| GetTemp
+    App -->|invoke| CleanupTemp
+    
+    %% Backend Connections
+    Main --> FFmpegMod
+    Main --> TempMod
+    
+    FFmpegMod --> CheckFFmpeg
+    FFmpegMod --> GetMeta
+    FFmpegMod --> ExtractThumb
+    FFmpegMod --> CreateProxy
+    FFmpegMod --> ExportVideo
+    
+    TempMod --> GetTemp
+    TempMod --> CleanupTemp
+    
+    %% Backend to External
+    CheckFFmpeg --> FFmpeg
+    GetMeta --> FFmpeg
+    ExtractThumb --> FFmpeg
+    CreateProxy --> FFmpeg
+    ExportVideo --> FFmpeg
+    
+    UseImport --> FileSystem
+    UseExport --> FileSystem
+    
+    ExtractThumb --> TempDir
+    CreateProxy --> TempDir
+    ExportVideo --> TempDir
+    CleanupTemp --> TempDir
+    
+    %% Styling
+    classDef frontend fill:#3b82f6,stroke:#1e40af,color:#fff
+    classDef backend fill:#ef4444,stroke:#b91c1c,color:#fff
+    classDef external fill:#10b981,stroke:#059669,color:#fff
+    classDef state fill:#8b5cf6,stroke:#6d28d9,color:#fff
+    
+    class App,Toolbar,MediaLib,Preview,Timeline,Canvas,Ruler,Trimmer,UseImport,UsePlayback,UseExport,UseKeys,UseTrim,UseCanvas,FFmpegUtil,Renderer frontend
+    class Main,FFmpegMod,TempMod,CheckFFmpeg,GetMeta,ExtractThumb,CreateProxy,ExportVideo,GetTemp,CleanupTemp backend
+    class FFmpeg,FileSystem,TempDir external
+    class Store,Types state
