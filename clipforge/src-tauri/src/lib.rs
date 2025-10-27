@@ -1,3 +1,7 @@
+mod ffmpeg;
+
+use ffmpeg::{check_ffmpeg, get_video_metadata, extract_thumbnail, create_proxy_video, export_timeline};
+
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -8,7 +12,14 @@ fn greet(name: &str) -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![
+            greet,
+            check_ffmpeg,
+            get_video_metadata,
+            extract_thumbnail,
+            create_proxy_video,
+            export_timeline
+        ])
         .setup(|app| {
             println!("ClipForge app version: {}", app.package_info().version);
             Ok(())

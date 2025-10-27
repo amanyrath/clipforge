@@ -1,10 +1,33 @@
+import { useEffect, useState } from "react";
 import Toolbar from "./components/Toolbar";
 import MediaLibrary from "./components/MediaLibrary";
 import VideoPreview from "./components/VideoPreview";
 import Timeline from "./components/Timeline";
-import useTimelineStore from "./store/useTimelineStore";
+import ErrorDialog from "./components/ErrorDialog";
+import { checkFFmpeg } from "./utils/ffmpeg";
+import { exit } from '@tauri-apps/api/process';
 
 function App() {
+  const [ffmpegAvailable, setFFmpegAvailable] = useState(false);
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+
+  useEffect(() => {
+    async function checkFFmpegInstallation() {
+      const isAvailable = await checkFFmpeg();
+      setFFmpegAvailable(isAvailable);
+      
+      if (!isAvailable) {
+        setShowErrorDialog(true);
+      }
+    }
+
+    checkFFmpegInstallation();
+  }, []);
+
+  const handleCloseApp = () => {
+    exit();
+  };
+
   return (
     <div className="flex flex-col h-screen bg-[#1a1a1a] text-white">
       {/* Toolbar - Top */}
