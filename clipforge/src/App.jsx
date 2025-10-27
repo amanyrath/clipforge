@@ -50,6 +50,15 @@ function App() {
       <div className="h-[200px] bg-[#2a2a2a] border-t border-gray-700">
         <Timeline />
       </div>
+
+      {/* Error Dialog */}
+      {showErrorDialog && (
+        <ErrorDialog
+          title="FFmpeg Required"
+          message="FFmpeg is required to run ClipForge. Please install FFmpeg to continue."
+          onClose={handleCloseApp}
+        />
+      )}
     </div>
   );
 }
